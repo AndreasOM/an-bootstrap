@@ -15,6 +15,12 @@ set -eu
 # ones. Keep in sync with bootstrap.sh.
 GITHUB_KEX="-curve25519*,ecdh*,diffie-hellman*"
 
+# GitHub's ssh host keys, as published in its documentation under "GitHub's
+# SSH key fingerprints". Stored before the first connection, so that ssh
+# checks the server instead of asking you to.
+GITHUB_HOST_KEYS="github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg="
+
 say()  { printf '%s\n' "$1"; }
 fail() { printf 'install: %s\n' "$1" >&2; exit 1; }
 
@@ -23,6 +29,18 @@ fail() { printf 'install: %s\n' "$1" >&2; exit 1; }
 ask() {
     printf '%s ' "$1" > /dev/tty
     read -r answer < /dev/tty
+}
+
+# Host keys already known for github.com are left alone.
+store_github_host_keys() {
+    known="$HOME/.ssh/known_hosts"
+    if ssh-keygen -F github.com -f "$known" >/dev/null 2>&1; then
+        return 0
+    fi
+    mkdir -p "$HOME/.ssh"
+    chmod 700 "$HOME/.ssh"
+    printf '%s\n' "$GITHUB_HOST_KEYS" >> "$known"
+    say "Stored GitHub's ssh host keys in $known"
 }
 
 main() {
@@ -40,13 +58,15 @@ main() {
     dir=${3:-"$HOME/.dotfiles"}
 
     [ "$(uname -s)" = "Darwin" ] || fail "macOS only"
-    [ -e /dev/tty ] || fail "needs a terminal"
+    ( : < /dev/tty ) 2>/dev/null || fail "needs a terminal"
     if ! xcode-select -p >/dev/null 2>&1 || ! command -v git >/dev/null 2>&1; then
         fail "git is missing, run: xcode-select --install   and then this again"
     fi
 
     key="$HOME/.ssh/id_github_$account"
     ssh_command="ssh -i $key -o IdentitiesOnly=yes -o 'KexAlgorithms=$GITHUB_KEX' -F /dev/null"
+
+    store_github_host_keys
 
     if [ -e "$dir/.git" ]; then
         say "$dir is already there, not cloning"

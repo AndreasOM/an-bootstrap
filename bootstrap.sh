@@ -374,6 +374,15 @@ setup_ssh_keys() {
             case "$answer" in
                 [nN]*) continue ;;
             esac
+        else
+            if [ ! -t 0 ]; then
+                check "no ssh key for $account yet, run again in a terminal"
+                continue
+            fi
+            ask "Create ECDSA-384 ssh key $key for $account? [Y/n]"
+            case "$answer" in
+                [nN]*) skipped "ssh key $key ($account)"; continue ;;
+            esac
         fi
 
         mkdir -p -m 700 "$HOME/.ssh"

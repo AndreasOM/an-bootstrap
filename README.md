@@ -95,8 +95,9 @@ Once your dotfiles repository is on GitHub, a new machine needs one line:
 curl -fsSL https://raw.githubusercontent.com/AndreasOM/an-bootstrap/main/install.sh | sh -s -- OWNER/REPO
 ```
 
-`install.sh` creates an ssh key for your account, waits until you have added
-it on GitHub, clones the repository to `~/.dotfiles` and runs its bootstrap.
+`install.sh` stores GitHub's ssh host keys, creates an ssh key for your
+account, waits until you have added it on GitHub, clones the repository to
+`~/.dotfiles` and runs its bootstrap.
 Read it first. Other account or folder: `OWNER/REPO ACCOUNT DIR`.
 
 ## What it writes
