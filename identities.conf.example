@@ -1,0 +1,48 @@
+# Who am I where? Read by bootstrap.sh with `git config -f identities.conf`,
+# from identities.conf in the repository this directory sits in.
+# Case matters: names are used exactly as written here.
+#
+# [defaults]
+#     github-account   account used by plain gh outside client folders
+#     work-dir         where the client folders live, default ~/data/work
+#
+# [github-account "<login>"]   exact GitHub spelling, also used for file names
+#     git-name, git-email      defaults for clients using this account
+#
+# [client "<name>"]            <work-dir>/<name>
+#     status                   active (default) or skip: bootstrap leaves it out
+#     note                     optional, shown when skipped
+#     github-account           optional; without it, ssh offers no key at all
+#     git-name, git-email      override the account's defaults
+#
+# [folder "<path>"]            extra folders outside the work dir
+#     github-account
+#
+# Conventions: ssh key ~/.ssh/id_github_<login> (ECDSA-384). Older keys stay
+# usable beside it: ~/.ssh/id_ed25519_github_<login>, and ~/.ssh/id_ed25519 for
+# the default account.
+
+[defaults]
+    github-account = octocat
+
+[github-account "octocat"]
+    git-name = Mona Lisa
+    git-email = octocat@example.com
+
+[github-account "octocat-work"]
+    git-name = Mona Lisa
+    git-email = mona@example.org
+
+[client "acme"]
+    github-account = octocat-work
+
+[client "sideproject"]
+    github-account = octocat
+    git-email = side@example.com
+
+[client "paused"]
+    status = skip
+    note = no current engagement
+
+[folder "~/.dotfiles"]
+    github-account = octocat

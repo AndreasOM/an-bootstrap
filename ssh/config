@@ -1,0 +1,14 @@
+# Included from ~/.ssh/config by bootstrap.sh, above everything else: the
+# first value found wins.
+
+# Post-quantum (hybrid) key exchange only: the classical ones are removed from
+# ssh's defaults. Never name an algorithm to keep here: an ssh that doesn't
+# know it refuses the whole file, and then no host can be reached.
+# Keep in sync with GITHUB_KEX in bootstrap.sh.
+Host github.com
+   KexAlgorithms -curve25519*,ecdh*,diffie-hellman*
+   # No key here: git picks the account's key per client folder (see
+   # identities.conf). Elsewhere ssh must not guess an account: give the
+   # folder a client in identities.conf.
+   IdentityFile none
+   IdentitiesOnly yes
