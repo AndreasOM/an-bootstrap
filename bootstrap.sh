@@ -310,6 +310,26 @@ check_work_folders() {
     done
 }
 
+# check_own_repository: the repository this runs from needs an account as
+# well. Without one git offers GitHub no key there, and neither the repository
+# nor its submodule can be fetched anymore.
+check_own_repository() {
+    require_identities 2>/dev/null || return 0
+    git -C "$DOTFILES" rev-parse --git-dir >/dev/null 2>&1 || return 0
+
+    case "$(git -C "$DOTFILES" config core.sshCommand 2>/dev/null || true)" in
+        *" -i "*)
+            done_ "github account for $DOTFILES_SHORT"
+            ;;
+        *)
+            warn "$DOTFILES_SHORT has no github-account in identities.conf: git can't fetch it or its submodule from GitHub"
+            echo "    Add to $IDENTITIES:"
+            echo "        [folder \"$DOTFILES_SHORT\"]"
+            echo "            github-account = <login>"
+            ;;
+    esac
+}
+
 # --- ssh: one key per GitHub account -----------------------------------------
 #
 # ~/.ssh/id_github_<account>, ECDSA-384. Keys from before (old_account_key) are
@@ -1033,6 +1053,7 @@ setup_git_include
 setup_ssh_keys
 setup_git_identities
 check_work_folders
+check_own_repository
 setup_ssh_config_include
 setup_ssh_permissions
 setup_mgh

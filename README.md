@@ -87,6 +87,18 @@ Then run:
 ./an-bootstrap/bootstrap.sh
 ```
 
+## A fresh machine
+
+Once your dotfiles repository is on GitHub, a new machine needs one line:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/AndreasOM/an-bootstrap/main/install.sh | sh -s -- OWNER/REPO
+```
+
+`install.sh` creates an ssh key for your account, waits until you have added
+it on GitHub, clones the repository to `~/.dotfiles` and runs its bootstrap.
+Read it first. Other account or folder: `OWNER/REPO ACCOUNT DIR`.
+
 ## What it writes
 
 - `~/.gitconfig`: one include of your `git/.gitconfig`.
