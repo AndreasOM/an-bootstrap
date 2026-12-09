@@ -22,6 +22,11 @@
 # usable beside it: ~/.ssh/id_ed25519_github_<login>, and ~/.ssh/id_ed25519 for
 # the default account.
 
+# The entries below are made up. Replace them with yours, then delete this
+# section: while it is here, bootstrap.sh does nothing.
+[template]
+    unedited = true
+
 [defaults]
     github-account = octocat
 

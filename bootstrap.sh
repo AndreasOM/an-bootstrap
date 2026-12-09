@@ -84,6 +84,15 @@ id_sections() {
         | sed "s/^$1\\.\\(.*\\)\\.[^.]*\$/\\1/" | LC_ALL=C sort -u
 }
 
+# The example and the template carry a [template] section. While it is there
+# nothing is done: keys and logins would be for the made-up accounts.
+check_identities_edited() {
+    if git config -f "$IDENTITIES" --get-regexp '^template\.' >/dev/null 2>&1; then
+        check "identities.conf still holds the example entries: replace them with yours, remove its [template] section, run again"
+        exit 1
+    fi
+}
+
 # client_active CLIENT: true unless its status is skip (unknown values skip too)
 client_active() {
     case "$(idv "client.$1.status")" in
@@ -1057,6 +1066,8 @@ setup_gh_alias() {
     check "alias gh=mgh not in $rc"
 }
 
+# First, and before anything is written: the example entries are not yours.
+check_identities_edited
 setup_git_include
 # Before the git identities: their sshCommand offers the keys that exist.
 setup_ssh_keys

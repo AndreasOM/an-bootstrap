@@ -63,6 +63,8 @@ cp an-bootstrap/identities.conf.example identities.conf
 ```
 
 Edit `identities.conf`; the format is described at the top of the example.
+Replace the made-up entries with yours and delete the `[template]` section:
+while it is there, `bootstrap.sh` stops before doing anything.
 
 Add to your `git/.gitconfig`:
 
@@ -89,7 +91,8 @@ Then run:
 
 ## A fresh machine
 
-Once your dotfiles repository is on GitHub, a new machine needs one line:
+Once your dotfiles repository is on GitHub, with your own entries in
+`identities.conf`, a new machine needs one line:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/AndreasOM/an-bootstrap/main/install.sh | sh -s -- OWNER/REPO
