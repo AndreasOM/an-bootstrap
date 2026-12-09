@@ -73,7 +73,17 @@ main() {
     else
         [ ! -e "$dir" ] || fail "$dir exists and is not a git repository"
 
-        if [ ! -f "$key" ]; then
+        # A key from an earlier run may be on GitHub already: then the
+        # repository can be read, and there is nothing to add.
+        key_works=no
+        if [ -f "$key" ]; then
+            if GIT_SSH_COMMAND="$ssh_command" \
+                git ls-remote "git@github.com:$repo.git" HEAD \
+                < /dev/null >/dev/null 2>&1; then
+                key_works=yes
+                say "GitHub accepts $key for $repo"
+            fi
+        else
             ask "Create ssh key $key for $account? [Y/n]"
             case "$answer" in
                 ""|[yY]*) ;;
@@ -85,13 +95,15 @@ main() {
         fi
         [ -f "$key.pub" ] || fail "$key.pub is missing"
 
-        say ""
-        say "Add this key on GitHub, signed in as $account, as an authentication key:"
-        say "    https://github.com/settings/ssh/new"
-        say ""
-        cat "$key.pub"
-        say ""
-        ask "Press return when it is added."
+        if [ "$key_works" = no ]; then
+            say ""
+            say "Add this key on GitHub, signed in as $account, as an authentication key:"
+            say "    https://github.com/settings/ssh/new"
+            say ""
+            cat "$key.pub"
+            say ""
+            ask "Press return when it is added."
+        fi
 
         GIT_SSH_COMMAND="$ssh_command" git clone --recurse-submodules \
             "git@github.com:$repo.git" "$dir" \
